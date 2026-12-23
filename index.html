@@ -1,71 +1,10 @@
 <!doctype html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171116">
-  <title>얀데레 키우기</title>
-  <link rel="stylesheet" href="./css/style.css">
-  <script src="./js/game.js" defer></script>
-</head>
-<body>
-  <main class="game">
-    <header class="game-header">
-      <p class="eyebrow">MY ONLY ONE</p>
-      <h1>얀데레 키우기</h1>
-      <p class="subtitle">그녀의 마음을 채워주세요.</p>
-    </header>
-
-    <section class="status-panel" aria-label="호감도">
-      <div class="status-row">
-        <span>호감도</span>
-        <strong><span id="affection">0</span><span class="muted"> / 100</span></strong>
-      </div>
-      <div class="progress-track" role="progressbar" aria-label="호감도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
-        <div class="progress-fill" id="progress-fill"></div>
-      </div>
-      <p class="stage" id="stage">아직은 조금 어색한 사이</p>
-    </section>
-
-    <section class="character-panel">
-      <button class="character-button" id="click-character" type="button" aria-label="캐릭터를 클릭해 호감도 올리기">
-        <div class="character-frame">
-          <img id="character-image" alt="현재 캐릭터 표정" hidden>
-          <div class="image-placeholder" id="image-placeholder">
-            <span class="placeholder-heart">♥</span>
-            <span>이미지를 준비 중입니다</span>
-            <small>assets/images 폴더에 PNG를 추가해주세요.</small>
-          </div>
-        </div>
-        <span class="click-hint">♥ 캐릭터를 클릭하세요 ♥</span>
-      </button>
-    </section>
-
-    <section class="dialogue-panel" aria-live="polite" aria-atomic="true">
-      <p class="dialogue-speaker">그녀</p>
-      <p id="dialogue" class="dialogue">어서 와. 기다리고 있었어.</p>
-    </section>
-
-    <p class="gain-message" id="gain-message" aria-live="polite"></p>
-    <p class="notice" id="notice"></p>
-
-    <footer>
-      <span>당신만을 바라보고 있어요.</span>
-      <button id="reset-button" class="text-button" type="button">처음부터</button>
-    </footer>
-  </main>
-
-  <section class="ending" id="ending" hidden aria-live="polite">
-    <div class="ending-card">
-      <p class="eyebrow">THE END</p>
-      <h2>이제 나만 있으면 되지?</h2>
-      <div class="ending-image-wrap">
-        <img id="ending-image" alt="엔딩 이미지" hidden>
-        <div class="ending-placeholder" id="ending-placeholder">♥</div>
-      </div>
-      <p id="ending-text">드디어 내 마음을 전부 받아줬네. 이제 절대 놓지 않을게.</p>
-      <button id="play-again" class="primary-button" type="button">다시 시작하기</button>
-    </div>
-  </section>
-</body>
-</html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>얀데레 키우기</title><link rel="stylesheet" href="./css/style.css"><script defer src="./js/game.js"></script></head>
+<body><main class="game">
+<button id="click-character" class="character-button" aria-label="캐릭터 클릭"><img id="character-image" alt="캐릭터" hidden><span id="image-placeholder">이미지를 준비 중입니다.</span></button>
+<header class="hud"><div class="status"><strong>♥ <span id="affection">0</span> / 100</strong><div id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div><small id="stage"></small></div><button id="menu-button" aria-label="메뉴" aria-expanded="false">☰</button></header>
+<p id="gain-message" class="gain" aria-live="polite"></p>
+<section class="dialogue-panel" id="dialogue-panel"><strong>그녀</strong><p id="dialogue" aria-live="polite">불러오는 중…</p><span class="next">▼</span><small id="notice"></small></section>
+<section id="menu" class="overlay" hidden><div class="menu-card"><h2>메뉴</h2><button id="resume-button">이어하기</button><button id="reset-button">초기화</button></div></section>
+<section id="ending" class="overlay" hidden><div class="menu-card ending-card"><h2>THE END</h2><img id="ending-image" alt="엔딩 이미지" hidden><div id="ending-placeholder">♥</div><p id="ending-text"></p><button id="play-again">다시 시작하기</button></div></section>
+</main></body></html>

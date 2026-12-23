@@ -9,7 +9,9 @@ const state = {
   affection: 0,
   dialogueByRange: [],
   lastDialogueIndex: new Map(),
-  ended: false
+  ended: false,
+  ready: false,
+  currentEntry: null
 };
 
 const elements = {
@@ -78,7 +80,8 @@ async function loadDialogues() {
     if (state.dialogueByRange.length === 0) {
       throw new Error("dialogue.txt에 읽을 수 있는 대사가 없습니다.");
     }
-    showRandomDialogue();
+    state.ready = true;
+    if (!restoreGame()) showRandomDialogue();
   } catch (error) {
     elements.dialogue.textContent = "대사 파일을 불러오지 못했어요. assets/dialogue.txt를 확인해주세요.";
     elements.notice.textContent = error.message;
@@ -107,6 +110,7 @@ function showRandomDialogue() {
   state.lastDialogueIndex.set(range, index);
 
   const entry = range.lines[index];
+  state.currentEntry = entry;
   elements.dialogue.textContent = entry.dialogue;
   setCharacterImage(`${entry.imageName}.png`);
 }
@@ -148,24 +152,26 @@ function updateStatus() {
 }
 
 function clickCharacter() {
-  if (state.ended) return;
+  if (!state.ready || state.ended || !document.querySelector("#menu").hidden) return;
 
   const before = state.affection;
   const gain = getClickGain(before);
   state.affection = Math.min(100, state.affection + gain);
 
   updateStatus();
-  elements.gain.textContent = gain > 0 ? `호감도 +${gain} ♥` : "아직 마음을 열지 않았어요…";
+  elements.gain.textContent = gain > 0 ? `호감도 +${state.affection - before} ♥` : "아직 마음을 열지 않았어요…";
   elements.notice.textContent = "";
 
   if (state.affection >= 100) {
     state.ended = true;
     showEnding();
+    saveGame();
     return;
   }
 
   // 클릭할 때마다 현재 호감도 구간에서 새 대사를 선택합니다.
   showRandomDialogue();
+  saveGame();
 }
 
 function showEnding() {
@@ -185,6 +191,8 @@ function showEnding() {
 }
 
 function resetGame() {
+  if (!state.ready) return;
+  closeMenu();
   state.affection = 0;
   state.ended = false;
   state.lastDialogueIndex.clear();
@@ -194,11 +202,40 @@ function resetGame() {
   elements.notice.textContent = "";
   updateStatus();
   showRandomDialogue();
+  saveGame();
 }
 
 document.querySelector("#click-character").addEventListener("click", clickCharacter);
-document.querySelector("#reset-button").addEventListener("click", resetGame);
+document.querySelector("#reset-button").addEventListener("click", () => { if (confirm("호감도를 초기화할까요?")) resetGame(); });
 document.querySelector("#play-again").addEventListener("click", resetGame);
 
+const menu = document.querySelector("#menu");
+const menuButton = document.querySelector("#menu-button");
+function closeMenu() { menu.hidden = true; menuButton.setAttribute("aria-expanded", "false"); }
+menuButton.addEventListener("click", () => { menu.hidden = false; menuButton.setAttribute("aria-expanded", "true"); });
+document.querySelector("#resume-button").addEventListener("click", closeMenu);
+document.querySelector("#dialogue-panel").addEventListener("click", clickCharacter);
+const saveKey = `yandere-clicker:${location.pathname}`;
+function saveGame() {
+  try { localStorage.setItem(saveKey, JSON.stringify({ affection: state.affection, entry: state.currentEntry })); } catch (_) {}
+}
+function restoreGame() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(saveKey));
+    if (!saved || !Number.isInteger(saved.affection) || saved.affection < 0 || saved.affection > 100) return false;
+    state.affection = saved.affection;
+    updateStatus();
+    if (state.affection === 100) { state.ended = true; showEnding(); return true; }
+    const range = getRange(state.affection);
+    const index = range?.lines.findIndex(e => e.imageName === saved.entry?.imageName && e.dialogue === saved.entry?.dialogue) ?? -1;
+    if (index >= 0) {
+      state.currentEntry = range.lines[index];
+      state.lastDialogueIndex.set(range, index);
+      elements.dialogue.textContent = state.currentEntry.dialogue;
+      setCharacterImage(`${state.currentEntry.imageName}.png`);
+    } else showRandomDialogue();
+    return true;
+  } catch (_) { return false; }
+}
 updateStatus();
 loadDialogues();
