@@ -293,9 +293,7 @@ function clickCharacter() {
   state.affection = Math.min(100, before + getClickGain(before));
   const gain = state.affection - before;
 
-  //대사
-  elements.gain.textContent =
-    gain > 0 ? `호감도 +${gain} ♥` : '대화가 마음에 들지 않았나?';
+  elements.gain.textContent = gain > 0 ? `+${gain} ♥` : '';
 
   if (state.affection === 100) {
     state.phase = 'ending';

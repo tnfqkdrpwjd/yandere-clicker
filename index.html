@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>얀데레 키우기</title>
     <link rel="stylesheet" href="./css/style.css?v=1.1" />
-    <script defer src="./js/game.js?v=1.1"></script>
+    <script defer src="./js/game.js?v=1.2"></script>
   </head>
   <body>
     <main class="game">
@@ -21,19 +21,14 @@
       </button>
 
       <header class="hud">
-        <div class="status" id="status">
-          <strong>♥ <span id="affection">0</span> / 100</strong>
-          <div
-            id="progress"
-            role="progressbar"
-            aria-label="호감도"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
-          >
-            <div id="progress-fill"></div>
+        <div class="affection-header">
+          <span>호감도</span>
+
+          <div class="affection-value">
+            <span id="affection">0</span>
+            <span>/ 100</span>
+            <span id="gain-message"></span>
           </div>
-          <small id="stage"></small>
         </div>
         <button
           id="menu-button"
@@ -45,8 +40,6 @@
           ☰
         </button>
       </header>
-
-      <p id="gain-message" class="gain" aria-live="polite"></p>
 
       <section
         class="dialogue-panel"
