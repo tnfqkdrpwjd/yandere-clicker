@@ -287,9 +287,9 @@ function showRandomDialogue() {
 
 function getClickGain(affection) {
   if (affection < 30) return Math.random() < 0.5 ? 0 : 1;
-  if (affection < 50) return 1;
-  if (affection < 70) return 2;
-  return 5;
+  if (affection < 50) return Math.random() < 0.5 ? 1 : 2;
+  if (affection < 70) return Math.random() < 0.5 ? 3 : 1;
+  return Math.random() < 0.5 ? 5 : 3;
 }
 
 //대사
