@@ -119,6 +119,35 @@ function parseDialogueFile(text) {
   return data;
 }
 
+// 게임에 사용되는 모든 이미지 사전 로딩
+async function preloadImages(data) {
+  const entries = [
+    ...data.ranges.flatMap((range) => range.lines),
+    ...state.endingLines,
+    state.endingScreen,
+  ];
+
+  // 중복 이미지 제거
+  const filenames = [
+    ...new Set(entries.map((entry) => `${entry.imageName}.png`)),
+  ];
+
+  await Promise.all(
+    filenames.map(async (filename) => {
+      const image = new Image();
+
+      image.src = CONFIG.imageDirectory + encodeURIComponent(filename);
+
+      try {
+        await image.decode();
+        imageCache.set(filename, image);
+      } catch (error) {
+        console.warn(`이미지 로딩 실패: ${filename}`, error);
+      }
+    }),
+  );
+}
+
 async function loadDialogues() {
   try {
     const response = await fetch(CONFIG.dialogueFile, {
@@ -159,8 +188,9 @@ async function loadDialogues() {
 
     saveGame();
   } catch (error) {
-    elements.dialogue.textContent =
-      '대사 파일을 불러오지 못했습니다. assets/dialogue.txt를 확인해주세요.';
+    console.error('게임 초기화 실패:', error);
+
+    elements.dialogue.textContent = '게임을 불러오는 중 오류가 발생했습니다.';
 
     elements.notice.textContent =
       location.protocol === 'file:'
