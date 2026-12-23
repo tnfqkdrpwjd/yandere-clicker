@@ -38,14 +38,18 @@ button {
 
 .affection-header {
   display: flex;
+  font-family: 'Jua', sans-serif;
   justify-content: space-between;
   align-items: center;
+  color: #e85b92;
+  font-weight: 900;
 }
 
 .affection-value {
   display: flex;
   align-items: center;
   gap: 4px;
+  padding-left: 20px;
 }
 
 #gain-message {
@@ -107,7 +111,7 @@ button {
   right: 5%;
   display: flex;
   align-items: flex-start;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 12px;
   pointer-events: none;
   z-index: 6;
