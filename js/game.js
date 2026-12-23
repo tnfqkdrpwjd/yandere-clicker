@@ -9,6 +9,9 @@ const CONFIG = {
   defaultEndingScreen: { imageName: 'ending', dialogue: '영원히 함께' },
 };
 
+//이미지캐시
+const imageCache = new Map();
+
 const state = {
   affection: 0,
   phase: 'playing', // playing | ending | finished
@@ -118,31 +121,52 @@ function parseDialogueFile(text) {
 
 async function loadDialogues() {
   try {
-    const response = await fetch(CONFIG.dialogueFile, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const response = await fetch(CONFIG.dialogueFile, {
+      cache: 'no-store',
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
     const data = parseDialogueFile(await response.text());
 
-    if (!data.ranges.length) throw new Error('유효한 일반 대사가 없습니다.');
+    if (!data.ranges.length) {
+      throw new Error('유효한 일반 대사가 없습니다.');
+    }
+
     state.dialogueByRange = data.ranges;
+
     state.endingLines = data.endingLines.length
       ? data.endingLines
       : [CONFIG.defaultEnding];
+
     state.endingScreen = data.endingScreen || {
       imageName: state.endingLines.at(-1).imageName,
       dialogue: CONFIG.defaultEndingScreen.dialogue,
     };
+
     elements.characterName.textContent = data.name;
+
+    // 모든 이미지 사전 로딩
+    elements.dialogue.textContent = '이미지를 준비 중입니다…';
+
+    await preloadImages(data);
+
     state.ready = true;
 
     if (!restoreGame()) renderGame(true);
+
     saveGame();
   } catch (error) {
     elements.dialogue.textContent =
       '대사 파일을 불러오지 못했습니다. assets/dialogue.txt를 확인해주세요.';
+
     elements.notice.textContent =
       location.protocol === 'file:'
         ? 'GitHub Pages 또는 로컬 웹 서버에서 실행해주세요.'
         : error.message;
+
     elements.character.disabled = true;
   }
 }
@@ -155,31 +179,41 @@ function getRange(affection) {
 
 // 다른 표정으로 전환할 때 이전 그림이 늦게 표시되는 현상을 방지합니다.
 function displayImage(element, placeholder, filename, onError) {
-  const path = CONFIG.imageDirectory + encodeURIComponent(filename);
-  const expected = new URL(path, document.baseURI).href;
-  if (
-    element.src === expected &&
-    element.complete &&
-    element.naturalWidth > 0
-  ) {
+  const cachedImage = imageCache.get(filename);
+
+  element.onload = null;
+  element.onerror = null;
+
+  // 미리 로딩한 이미지 사용
+  if (cachedImage) {
+    element.src = cachedImage.src;
     element.hidden = false;
     placeholder.hidden = true;
     return;
   }
 
-  element.hidden = true;
-  placeholder.hidden = true;
+  // 사전 로딩에 실패한 이미지의 경우
+  const path = CONFIG.imageDirectory + encodeURIComponent(filename);
+
+  const expected = new URL(path, document.baseURI).href;
+
   element.onload = () => {
-    if (element.src !== expected || !element.naturalWidth) return;
+    if (element.src !== expected) return;
+
     element.hidden = false;
     placeholder.hidden = true;
   };
+
   element.onerror = () => {
     if (element.src !== expected) return;
+
     element.hidden = true;
     placeholder.hidden = false;
+
     if (onError) onError();
   };
+
+  // 기존 이미지를 먼저 숨기지 않음
   element.src = path;
 }
 
