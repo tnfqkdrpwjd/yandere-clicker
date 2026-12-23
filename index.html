@@ -1,55 +1,87 @@
 <!doctype html>
 <html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>얀데레 키우기</title>
-  <link rel="stylesheet" href="./css/style.css">
-  <script defer src="./js/game.js"></script>
-</head>
-<body>
-  <main class="game">
-    <button id="click-character" class="character-button" type="button" aria-label="캐릭터 클릭" disabled>
-      <img id="character-image" alt="캐릭터" hidden>
-      <span id="image-placeholder">이미지를 준비 중입니다.</span>
-    </button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>얀데레 키우기</title>
+    <link rel="stylesheet" href="./css/style.css?v=1.1" />
+    <script defer src="./js/game.js?v=1.1"></script>
+  </head>
+  <body>
+    <main class="game">
+      <button
+        id="click-character"
+        class="character-button"
+        type="button"
+        aria-label="캐릭터 클릭"
+        disabled
+      >
+        <img id="character-image" alt="캐릭터" hidden />
+        <span id="image-placeholder">이미지를 준비 중입니다.</span>
+      </button>
 
-    <header class="hud">
-      <div class="status" id="status">
-        <strong>♥ <span id="affection">0</span> / 100</strong>
-        <div id="progress" role="progressbar" aria-label="호감도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div id="progress-fill"></div>
+      <header class="hud">
+        <div class="status" id="status">
+          <strong>♥ <span id="affection">0</span> / 100</strong>
+          <div
+            id="progress"
+            role="progressbar"
+            aria-label="호감도"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="progress-fill"></div>
+          </div>
+          <small id="stage"></small>
         </div>
-        <small id="stage"></small>
-      </div>
-      <button id="menu-button" type="button" aria-label="메뉴" aria-controls="menu" aria-expanded="false">☰</button>
-    </header>
+        <button
+          id="menu-button"
+          type="button"
+          aria-label="메뉴"
+          aria-controls="menu"
+          aria-expanded="false"
+        >
+          ☰
+        </button>
+      </header>
 
-    <p id="gain-message" class="gain" aria-live="polite"></p>
+      <p id="gain-message" class="gain" aria-live="polite"></p>
 
-    <section class="dialogue-panel" id="dialogue-panel" role="button" tabindex="0" aria-label="다음 대사">
-      <strong id="character-name">그녀</strong>
-      <p id="dialogue" aria-live="polite">불러오는 중…</p>
-      <span class="next" aria-hidden="true">▼</span>
-      <small id="notice"></small>
-    </section>
+      <section
+        class="dialogue-panel"
+        id="dialogue-panel"
+        role="button"
+        tabindex="0"
+        aria-label="다음 대사"
+      >
+        <strong id="character-name">그녀</strong>
+        <p id="dialogue" aria-live="polite">불러오는 중…</p>
+        <span class="next" aria-hidden="true">▼</span>
+        <small id="notice"></small>
+      </section>
 
-    <section id="ending" class="overlay ending-overlay" hidden>
-      <div class="menu-card ending-card">
-        <img id="ending-image" alt="엔딩 이미지" hidden>
-        <div id="ending-placeholder">♥</div>
-        <h2>THE END</h2>
-        <p id="ending-text"></p>
-      </div>
-    </section>
+      <section id="ending" class="overlay ending-overlay" hidden>
+        <div class="menu-card ending-card">
+          <img id="ending-image" alt="엔딩 이미지" hidden />
+          <div id="ending-placeholder">♥</div>
+          <h2>THE END</h2>
+          <p id="ending-text"></p>
+        </div>
+      </section>
 
-    <section id="menu" class="overlay menu-overlay" aria-label="게임 메뉴" hidden>
-      <div class="menu-card">
-        <h2>메뉴</h2>
-        <button id="resume-button" type="button">이어하기</button>
-        <button id="reset-button" type="button">초기화</button>
-      </div>
-    </section>
-  </main>
-</body>
+      <section
+        id="menu"
+        class="overlay menu-overlay"
+        aria-label="게임 메뉴"
+        hidden
+      >
+        <div class="menu-card">
+          <h2>메뉴</h2>
+          <button id="resume-button" type="button">이어하기</button>
+          <button id="reset-button" type="button">초기화</button>
+        </div>
+      </section>
+    </main>
+  </body>
 </html>
