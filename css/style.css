@@ -1,0 +1,86 @@
+:root {
+  color-scheme: dark;
+  --bg: #171116;
+  --panel: #241922;
+  --panel-light: #30202b;
+  --accent: #ed668b;
+  --accent-strong: #ff477c;
+  --text: #fff1f5;
+  --muted: #bdaab3;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 28px 16px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 0%, #452335 0, var(--bg) 58%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif;
+}
+button { font: inherit; }
+.game { width: min(100%, 520px); }
+.game-header { text-align: center; margin-bottom: 24px; }
+.eyebrow { color: var(--accent); letter-spacing: .28em; font-size: .72rem; font-weight: 800; margin: 0 0 8px; }
+h1 { font-size: clamp(2rem, 8vw, 3rem); margin: 0; letter-spacing: -.06em; }
+.subtitle { color: var(--muted); margin: 8px 0 0; }
+.status-panel, .dialogue-panel {
+  background: rgba(36, 25, 34, .94);
+  border: 1px solid #573345;
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: 0 12px 36px #0003;
+}
+.status-row { display: flex; justify-content: space-between; align-items: baseline; }
+.status-row strong { font-size: 1.3rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); font-size: .95rem; }
+.progress-track { height: 12px; margin-top: 12px; background: #120d12; border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, #b93468, #ff8ca9); transition: width .25s ease; }
+.stage { color: var(--muted); font-size: .82rem; margin: 10px 0 0; }
+.character-panel { margin: 20px 0; }
+.character-button {
+  display: block; width: 100%; padding: 0; border: 0; background: transparent;
+  color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.character-frame {
+  width: 100%; aspect-ratio: 4 / 5; max-height: 560px; overflow: hidden;
+  border-radius: 22px; border: 1px solid #704055;
+  background: linear-gradient(145deg, #392332, #1e1720);
+  box-shadow: 0 18px 48px #0006;
+  display: grid; place-items: center;
+}
+.character-frame img { width: 100%; height: 100%; object-fit: contain; }
+.image-placeholder, .ending-placeholder {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; color: var(--muted); text-align: center; padding: 24px;
+}
+.image-placeholder small { font-size: .75rem; }
+.placeholder-heart { color: var(--accent); font-size: 4rem; }
+.click-hint { display: inline-block; margin-top: 12px; color: var(--accent); font-weight: 700; }
+.character-button:active .character-frame { transform: scale(.99); }
+.character-frame { transition: transform .08s ease; }
+.dialogue-panel { min-height: 116px; }
+.dialogue-speaker { color: var(--accent); font-size: .78rem; font-weight: 800; margin: 0 0 8px; }
+.dialogue { margin: 0; line-height: 1.7; overflow-wrap: anywhere; }
+.gain-message { min-height: 24px; margin: 12px 4px 0; text-align: center; color: #ff9db7; font-weight: 800; }
+.notice { min-height: 18px; text-align: center; color: #e7a8bb; font-size: .78rem; }
+footer { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .78rem; margin-top: 20px; }
+.text-button { color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 8px; }
+.ending {
+  position: fixed; inset: 0; z-index: 5; padding: 20px; display: grid; place-items: center;
+  background: #100b10ed; backdrop-filter: blur(8px);
+}
+.ending[hidden] { display: none; }
+.ending-card {
+  width: min(100%, 460px); max-height: 95vh; overflow: auto; text-align: center;
+  padding: 28px; border: 1px solid #81405c; border-radius: 22px;
+  background: #261923; box-shadow: 0 20px 70px #0009;
+}
+.ending-card h2 { margin: 0 0 18px; color: #ff8eaa; }
+.ending-image-wrap { width: min(100%, 280px); aspect-ratio: 4 / 5; margin: 0 auto 18px; border-radius: 14px; overflow: hidden; background: #170f16; }
+.ending-image-wrap img { width: 100%; height: 100%; object-fit: contain; }
+.ending-placeholder { height: 100%; color: var(--accent); font-size: 5rem; }
+.ending-card > p:not(.eyebrow) { line-height: 1.7; color: #f6dce5; }
+.primary-button { margin-top: 12px; border: 0; border-radius: 999px; padding: 13px 26px; color: white; background: linear-gradient(90deg, #bd3d70, #f05c89); font-weight: 800; cursor: pointer; }
+@media (min-width: 700px) { body { padding-block: 40px; } }
