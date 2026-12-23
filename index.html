@@ -21,7 +21,7 @@
       </button>
 
       <header class="hud">
-        <div class="affection-box">
+        <div id="status" class="status">
           <div class="affection-header">
             <span>호감도</span>
 
@@ -32,9 +32,17 @@
             </div>
           </div>
 
-          <div class="progress">
-            <div id="progress-bar"></div>
+          <div
+            id="progress"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="progress-fill"></div>
           </div>
+
+          <small id="stage"></small>
         </div>
 
         <button

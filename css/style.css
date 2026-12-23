@@ -36,33 +36,6 @@ button {
   touch-action: manipulation;
 }
 
-.affection-header {
-  display: flex;
-  font-family: 'Jua', sans-serif;
-  justify-content: space-between;
-  align-items: center;
-  color: #e85b92;
-  font-weight: 900;
-}
-
-.affection-value {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding-left: 20px;
-}
-
-#gain-message {
-  display: inline-block;
-  min-width: 40px;
-  margin-left: 6px;
-  color: #e85b92;
-  font-size: 14px;
-  font-weight: bold;
-  text-align: left;
-  white-space: nowrap;
-}
-
 .game {
   position: relative;
   isolation: isolate;
@@ -119,10 +92,40 @@ button {
 
 .status {
   flex: 1;
+  min-width: 0;
   color: #a84e70;
   text-shadow: 0 0 4px white;
   font-size: clamp(10px, 3.5cqw, 18px);
 }
+
+.affection-header {
+  display: flex;
+  font-family: 'Jua', sans-serif;
+  justify-content: space-between;
+  align-items: center;
+  color: #e85b92;
+  font-weight: 900;
+}
+
+.affection-value {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 20px;
+  white-space: nowrap;
+}
+
+#gain-message {
+  display: inline-block;
+  min-width: 40px;
+  margin-left: 6px;
+  color: #e85b92;
+  font-size: 0.85em;
+  font-weight: bold;
+  text-align: left;
+  white-space: nowrap;
+}
+
 #progress {
   height: 5px;
   background: #f5dce4;
@@ -130,12 +133,14 @@ button {
   margin: 5px 0;
   overflow: hidden;
 }
+
 #progress-fill {
   height: 100%;
   width: 0;
   background: var(--accent);
   transition: width 0.2s;
 }
+
 #stage {
   display: block;
   font-size: 0.75em;
@@ -150,17 +155,6 @@ button {
   width: 12%;
   aspect-ratio: 1;
   font-size: 5cqw;
-}
-
-.gain {
-  position: absolute;
-  top: 12%;
-  width: 100%;
-  text-align: center;
-  color: #a84e70;
-  font-weight: bold;
-  pointer-events: none;
-  font-size: 3.5cqw;
 }
 
 .dialogue-panel {
