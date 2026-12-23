@@ -1,10 +1,66 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>얀데레 키우기</title><link rel="stylesheet" href="./css/style.css"><script defer src="./js/game.js"></script></head>
-<body><main class="game">
-<button id="click-character" class="character-button" aria-label="캐릭터 클릭"><img id="character-image" alt="캐릭터" hidden><span id="image-placeholder">이미지를 준비 중입니다.</span></button>
-<header class="hud"><div class="status"><strong>♥ <span id="affection">0</span> / 100</strong><div id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div><small id="stage"></small></div><button id="menu-button" aria-label="메뉴" aria-expanded="false">☰</button></header>
-<p id="gain-message" class="gain" aria-live="polite"></p>
-<section class="dialogue-panel" id="dialogue-panel"><strong>그녀</strong><p id="dialogue" aria-live="polite">불러오는 중…</p><span class="next">▼</span><small id="notice"></small></section>
-<section id="menu" class="overlay" hidden><div class="menu-card"><h2>메뉴</h2><button id="resume-button">이어하기</button><button id="reset-button">초기화</button></div></section>
-<section id="ending" class="overlay" hidden><div class="menu-card ending-card"><h2>THE END</h2><img id="ending-image" alt="엔딩 이미지" hidden><div id="ending-placeholder">♥</div><p id="ending-text"></p><button id="play-again">다시 시작하기</button></div></section>
-</main></body></html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>얀데레 키우기</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <script defer src="./js/game.js"></script>
+  </head>
+  <body>
+    <main class="game">
+      <button
+        id="click-character"
+        class="character-button"
+        aria-label="캐릭터 클릭"
+      >
+        <img id="character-image" alt="캐릭터" hidden /><span
+          id="image-placeholder"
+          >이미지를 준비 중입니다.</span
+        >
+      </button>
+      <header class="hud">
+        <div class="status">
+          <strong>♥ <span id="affection">0</span> / 100</strong>
+          <div
+            id="progress"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="progress-fill"></div>
+          </div>
+          <small id="stage"></small>
+        </div>
+        <button id="menu-button" aria-label="메뉴" aria-expanded="false">
+          ☰
+        </button>
+      </header>
+      <p id="gain-message" class="gain" aria-live="polite"></p>
+      <section class="dialogue-panel" id="dialogue-panel">
+        <strong>
+          <p class="dialogue-speaker" id="character-name">그녀</p>
+        </strong>
+        <p id="dialogue" aria-live="polite">불러오는 중…</p>
+        <span class="next">▼</span><small id="notice"></small>
+      </section>
+      <section id="menu" class="overlay" hidden>
+        <div class="menu-card">
+          <h2>메뉴</h2>
+          <button id="resume-button">이어하기</button
+          ><button id="reset-button">초기화</button>
+        </div>
+      </section>
+      <section id="ending" class="overlay" hidden>
+        <div class="menu-card ending-card">
+          <h2>THE END</h2>
+          <img id="ending-image" alt="엔딩 이미지" hidden />
+          <div id="ending-placeholder">♥</div>
+          <p id="ending-text"></p>
+          <button id="play-again">다시 시작하기</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
