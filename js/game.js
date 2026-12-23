@@ -1,53 +1,59 @@
 const CONFIG = {
-  dialogueFile: "./assets/dialogue.txt",
-  imageDirectory: "./assets/images/",
-  defaultName: "그녀",
-  defaultEnding: { imageName: "ending", dialogue: "드디어 내 마음을 전부 받아줬네. 이제 절대 놓지 않을게." },
-  defaultEndingScreen: { imageName: "ending", dialogue: "영원히 함께" }
+  dialogueFile: './assets/dialogue.txt',
+  imageDirectory: './assets/images/',
+  defaultName: '그녀',
+  defaultEnding: {
+    imageName: 'ending',
+    dialogue: '드디어 내 마음을 전부 받아줬네. 이제 절대 놓지 않을게.',
+  },
+  defaultEndingScreen: { imageName: 'ending', dialogue: '영원히 함께' },
 };
 
 const state = {
   affection: 0,
-  phase: "playing", // playing | ending | finished
+  phase: 'playing', // playing | ending | finished
   endingIndex: 0,
   ready: false,
   currentEntry: null,
   dialogueByRange: [],
   endingLines: [],
   endingScreen: CONFIG.defaultEndingScreen,
-  lastDialogueIndex: new Map()
+  lastDialogueIndex: new Map(),
 };
 
-const $ = selector => document.querySelector(selector);
+const $ = (selector) => document.querySelector(selector);
 const elements = {
-  status: $("#status"),
-  affection: $("#affection"),
-  progress: $("#progress"),
-  progressFill: $("#progress-fill"),
-  stage: $("#stage"),
-  character: $("#click-character"),
-  image: $("#character-image"),
-  imagePlaceholder: $("#image-placeholder"),
-  characterName: $("#character-name"),
-  panel: $("#dialogue-panel"),
-  dialogue: $("#dialogue"),
-  gain: $("#gain-message"),
-  notice: $("#notice"),
-  ending: $("#ending"),
-  endingImage: $("#ending-image"),
-  endingPlaceholder: $("#ending-placeholder"),
-  endingText: $("#ending-text"),
-  menu: $("#menu"),
-  menuButton: $("#menu-button")
+  status: $('#status'),
+  affection: $('#affection'),
+  progress: $('#progress'),
+  progressFill: $('#progress-fill'),
+  stage: $('#stage'),
+  character: $('#click-character'),
+  image: $('#character-image'),
+  imagePlaceholder: $('#image-placeholder'),
+  characterName: $('#character-name'),
+  panel: $('#dialogue-panel'),
+  dialogue: $('#dialogue'),
+  gain: $('#gain-message'),
+  notice: $('#notice'),
+  ending: $('#ending'),
+  endingImage: $('#ending-image'),
+  endingPlaceholder: $('#ending-placeholder'),
+  endingText: $('#ending-text'),
+  menu: $('#menu'),
+  menuButton: $('#menu-button'),
 };
 
 // 이미지이름|대사 형식. 기존 공백 구분 형식도 허용합니다.
 function parseEntry(line) {
-  const pipe = line.indexOf("|");
+  const pipe = line.indexOf('|');
   const separator = pipe >= 0 ? pipe : line.search(/\s/);
   if (separator < 1) return null;
 
-  const imageName = line.slice(0, separator).trim().replace(/\.png$/i, "");
+  const imageName = line
+    .slice(0, separator)
+    .trim()
+    .replace(/\.png$/i, '');
   const dialogue = line.slice(separator + 1).trim();
   return imageName && dialogue ? { imageName, dialogue } : null;
 }
@@ -57,15 +63,15 @@ function parseDialogueFile(text) {
     name: CONFIG.defaultName,
     ranges: [],
     endingLines: [],
-    endingScreen: null
+    endingScreen: null,
   };
   let section = null;
 
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trim();
-    if (!line || line.startsWith("#") || line.startsWith("//")) continue;
+    if (!line || line.startsWith('#') || line.startsWith('//')) continue;
 
-    if (line.startsWith("NAME|")) {
+    if (line.startsWith('NAME|')) {
       data.name = line.slice(5).trim() || CONFIG.defaultName;
       continue;
     }
@@ -83,12 +89,12 @@ function parseDialogueFile(text) {
       continue;
     }
 
-    if (line === "[ENDING]") {
+    if (line === '[ENDING]') {
       section = data.endingLines;
       continue;
     }
-    if (line === "[ENDING_SCREEN]") {
-      section = "endingScreen";
+    if (line === '[ENDING_SCREEN]') {
+      section = 'endingScreen';
       continue;
     }
     if (/^\[.*\]$/.test(line)) {
@@ -98,7 +104,7 @@ function parseDialogueFile(text) {
 
     const entry = parseEntry(line);
     if (!entry || !section) continue;
-    if (section === "endingScreen") {
+    if (section === 'endingScreen') {
       // 최종 엔딩 화면은 첫 번째 유효한 줄을 사용합니다.
       if (!data.endingScreen) data.endingScreen = entry;
     } else {
@@ -106,44 +112,56 @@ function parseDialogueFile(text) {
     }
   }
 
-  data.ranges = data.ranges.filter(range => range.lines.length);
+  data.ranges = data.ranges.filter((range) => range.lines.length);
   return data;
 }
 
 async function loadDialogues() {
   try {
-    const response = await fetch(CONFIG.dialogueFile, { cache: "no-store" });
+    const response = await fetch(CONFIG.dialogueFile, { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = parseDialogueFile(await response.text());
 
-    if (!data.ranges.length) throw new Error("유효한 일반 대사가 없습니다.");
+    if (!data.ranges.length) throw new Error('유효한 일반 대사가 없습니다.');
     state.dialogueByRange = data.ranges;
-    state.endingLines = data.endingLines.length ? data.endingLines : [CONFIG.defaultEnding];
-    state.endingScreen = data.endingScreen ||
-      { imageName: state.endingLines.at(-1).imageName, dialogue: CONFIG.defaultEndingScreen.dialogue };
+    state.endingLines = data.endingLines.length
+      ? data.endingLines
+      : [CONFIG.defaultEnding];
+    state.endingScreen = data.endingScreen || {
+      imageName: state.endingLines.at(-1).imageName,
+      dialogue: CONFIG.defaultEndingScreen.dialogue,
+    };
     elements.characterName.textContent = data.name;
     state.ready = true;
 
     if (!restoreGame()) renderGame(true);
     saveGame();
   } catch (error) {
-    elements.dialogue.textContent = "대사 파일을 불러오지 못했습니다. assets/dialogue.txt를 확인해주세요.";
-    elements.notice.textContent = location.protocol === "file:"
-      ? "GitHub Pages 또는 로컬 웹 서버에서 실행해주세요."
-      : error.message;
+    elements.dialogue.textContent =
+      '대사 파일을 불러오지 못했습니다. assets/dialogue.txt를 확인해주세요.';
+    elements.notice.textContent =
+      location.protocol === 'file:'
+        ? 'GitHub Pages 또는 로컬 웹 서버에서 실행해주세요.'
+        : error.message;
     elements.character.disabled = true;
   }
 }
 
 function getRange(affection) {
-  return state.dialogueByRange.find(range => affection >= range.min && affection <= range.max);
+  return state.dialogueByRange.find(
+    (range) => affection >= range.min && affection <= range.max,
+  );
 }
 
 // 다른 표정으로 전환할 때 이전 그림이 늦게 표시되는 현상을 방지합니다.
 function displayImage(element, placeholder, filename, onError) {
   const path = CONFIG.imageDirectory + encodeURIComponent(filename);
   const expected = new URL(path, document.baseURI).href;
-  if (element.src === expected && element.complete && element.naturalWidth > 0) {
+  if (
+    element.src === expected &&
+    element.complete &&
+    element.naturalWidth > 0
+  ) {
     element.hidden = false;
     placeholder.hidden = true;
     return;
@@ -168,20 +186,25 @@ function displayImage(element, placeholder, filename, onError) {
 function showEntry(entry) {
   state.currentEntry = entry;
   elements.dialogue.textContent = entry.dialogue;
-  elements.notice.textContent = "";
-  displayImage(elements.image, elements.imagePlaceholder, `${entry.imageName}.png`, () => {
-    elements.notice.textContent = `이미지가 없습니다: ${entry.imageName}.png`;
-  });
+  elements.notice.textContent = '';
+  displayImage(
+    elements.image,
+    elements.imagePlaceholder,
+    `${entry.imageName}.png`,
+    () => {
+      elements.notice.textContent = `이미지가 없습니다: ${entry.imageName}.png`;
+    },
+  );
 }
 
 function showRandomDialogue() {
   const range = getRange(state.affection);
   if (!range) {
     state.currentEntry = null;
-    elements.dialogue.textContent = "이 구간에 등록된 대사가 없습니다.";
-    elements.notice.textContent = "";
+    elements.dialogue.textContent = '이 구간에 등록된 대사가 없습니다.';
+    elements.notice.textContent = '';
     elements.image.onload = elements.image.onerror = null;
-    elements.image.removeAttribute("src");
+    elements.image.removeAttribute('src');
     elements.image.hidden = true;
     elements.imagePlaceholder.hidden = false;
     return;
@@ -190,7 +213,9 @@ function showRandomDialogue() {
   const previous = state.lastDialogueIndex.get(range);
   let index = Math.floor(Math.random() * range.lines.length);
   if (range.lines.length > 1 && index === previous) {
-    index = (index + 1 + Math.floor(Math.random() * (range.lines.length - 1))) % range.lines.length;
+    index =
+      (index + 1 + Math.floor(Math.random() * (range.lines.length - 1))) %
+      range.lines.length;
   }
   state.lastDialogueIndex.set(range, index);
   showEntry(range.lines[index]);
@@ -203,25 +228,26 @@ function getClickGain(affection) {
   return 5;
 }
 
+//대사
 function getStage(affection) {
-  if (affection < 30) return "아직은 조금 어색한 사이";
-  if (affection < 50) return "조금씩 가까워지고 있어";
-  if (affection < 70) return "나에게 점점 익숙해졌구나";
-  if (affection < 100) return "이제 나 없이는 안 되겠지?";
-  return "영원히 함께야.";
+  if (affection < 30) return '아직은 조금 어색한 사이';
+  if (affection < 50) return '조금 친해진걸까';
+  if (affection < 70) return '자주보는 사이!';
+  if (affection < 100) return '';
+  return '친구.';
 }
 
 function updateStatus() {
   elements.affection.textContent = state.affection;
   elements.progressFill.style.width = `${state.affection}%`;
-  elements.progress.setAttribute("aria-valuenow", String(state.affection));
+  elements.progress.setAttribute('aria-valuenow', String(state.affection));
   elements.stage.textContent = getStage(state.affection);
 }
 
 function renderGame(randomize = false) {
-  const playing = state.phase === "playing";
-  const ending = state.phase === "ending";
-  const finished = state.phase === "finished";
+  const playing = state.phase === 'playing';
+  const ending = state.phase === 'ending';
+  const finished = state.phase === 'finished';
 
   elements.status.hidden = !playing;
   elements.gain.hidden = !playing;
@@ -239,19 +265,24 @@ function renderGame(randomize = false) {
     showEntry(state.endingLines[state.endingIndex]);
   } else {
     elements.endingText.textContent = state.endingScreen.dialogue;
-    displayImage(elements.endingImage, elements.endingPlaceholder, `${state.endingScreen.imageName}.png`);
+    displayImage(
+      elements.endingImage,
+      elements.endingPlaceholder,
+      `${state.endingScreen.imageName}.png`,
+    );
   }
 }
 
 function clickCharacter() {
-  if (!state.ready || !elements.menu.hidden || state.phase === "finished") return;
+  if (!state.ready || !elements.menu.hidden || state.phase === 'finished')
+    return;
 
   // 엔딩 중에는 클릭할 때마다 다음 대사로 이동합니다.
-  if (state.phase === "ending") {
+  if (state.phase === 'ending') {
     if (state.endingIndex < state.endingLines.length - 1) {
       state.endingIndex++;
     } else {
-      state.phase = "finished";
+      state.phase = 'finished';
     }
     renderGame();
     saveGame();
@@ -261,10 +292,13 @@ function clickCharacter() {
   const before = state.affection;
   state.affection = Math.min(100, before + getClickGain(before));
   const gain = state.affection - before;
-  elements.gain.textContent = gain > 0 ? `호감도 +${gain} ♥` : "아직 마음을 열지 않았어요…";
+
+  //대사
+  elements.gain.textContent =
+    gain > 0 ? `호감도 +${gain} ♥` : '대화가 마음에 들지 않았나?';
 
   if (state.affection === 100) {
-    state.phase = "ending";
+    state.phase = 'ending';
     state.endingIndex = 0;
     renderGame(); // 100에 도달한 클릭에서 첫 엔딩 대사를 즉시 표시
   } else {
@@ -275,18 +309,18 @@ function clickCharacter() {
 
 function closeMenu() {
   elements.menu.hidden = true;
-  elements.menuButton.setAttribute("aria-expanded", "false");
+  elements.menuButton.setAttribute('aria-expanded', 'false');
 }
 
 function resetGame() {
   if (!state.ready) return;
   closeMenu();
   state.affection = 0;
-  state.phase = "playing";
+  state.phase = 'playing';
   state.endingIndex = 0;
   state.currentEntry = null;
   state.lastDialogueIndex.clear();
-  elements.gain.textContent = "";
+  elements.gain.textContent = '';
   renderGame(true);
   saveGame();
 }
@@ -296,12 +330,15 @@ const saveKey = `yandere-clicker:${location.pathname}`;
 
 function saveGame() {
   try {
-    localStorage.setItem(saveKey, JSON.stringify({
-      affection: state.affection,
-      phase: state.phase,
-      endingIndex: state.endingIndex,
-      entry: state.currentEntry
-    }));
+    localStorage.setItem(
+      saveKey,
+      JSON.stringify({
+        affection: state.affection,
+        phase: state.phase,
+        endingIndex: state.endingIndex,
+        entry: state.currentEntry,
+      }),
+    );
   } catch (_) {
     // 저장이 제한된 브라우저에서도 플레이 자체는 계속 가능합니다.
   }
@@ -314,24 +351,35 @@ function restoreGame() {
   } catch (_) {
     return false;
   }
-  if (!saved || !Number.isInteger(saved.affection) || saved.affection < 0 || saved.affection > 100) return false;
+  if (
+    !saved ||
+    !Number.isInteger(saved.affection) ||
+    saved.affection < 0 ||
+    saved.affection > 100
+  )
+    return false;
 
   state.affection = saved.affection;
   if (saved.affection === 100) {
     // 이전 버전에서 이미 100에 도달했던 경우 새 엔딩의 첫 대사부터 보여줍니다.
-    state.phase = saved.phase === "finished" ? "finished" : "ending";
+    state.phase = saved.phase === 'finished' ? 'finished' : 'ending';
     const index = Number.isInteger(saved.endingIndex) ? saved.endingIndex : 0;
-    state.endingIndex = Math.max(0, Math.min(index, state.endingLines.length - 1));
+    state.endingIndex = Math.max(
+      0,
+      Math.min(index, state.endingLines.length - 1),
+    );
     renderGame();
     return true;
   }
 
-  state.phase = "playing";
+  state.phase = 'playing';
   const range = getRange(state.affection);
-  const index = range?.lines.findIndex(entry =>
-    entry.imageName === saved.entry?.imageName &&
-    entry.dialogue === saved.entry?.dialogue
-  ) ?? -1;
+  const index =
+    range?.lines.findIndex(
+      (entry) =>
+        entry.imageName === saved.entry?.imageName &&
+        entry.dialogue === saved.entry?.dialogue,
+    ) ?? -1;
   if (index >= 0) {
     state.currentEntry = range.lines[index];
     state.lastDialogueIndex.set(range, index);
@@ -340,22 +388,22 @@ function restoreGame() {
   return true;
 }
 
-elements.character.addEventListener("click", clickCharacter);
-elements.panel.addEventListener("click", clickCharacter);
-elements.panel.addEventListener("keydown", event => {
-  if (event.key === "Enter" || event.key === " ") {
+elements.character.addEventListener('click', clickCharacter);
+elements.panel.addEventListener('click', clickCharacter);
+elements.panel.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault();
     clickCharacter();
   }
 });
-elements.menuButton.addEventListener("click", () => {
-  if (!state.ready || state.phase === "ending") return;
+elements.menuButton.addEventListener('click', () => {
+  if (!state.ready || state.phase === 'ending') return;
   elements.menu.hidden = false;
-  elements.menuButton.setAttribute("aria-expanded", "true");
+  elements.menuButton.setAttribute('aria-expanded', 'true');
 });
-$("#resume-button").addEventListener("click", closeMenu);
-$("#reset-button").addEventListener("click", () => {
-  if (confirm("호감도를 초기화할까요?")) resetGame();
+$('#resume-button').addEventListener('click', closeMenu);
+$('#reset-button').addEventListener('click', () => {
+  if (confirm('호감도를 초기화할까요?')) resetGame();
 });
 
 updateStatus();
